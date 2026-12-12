@@ -82,7 +82,7 @@ bounded/unbounded、round-robin/keyed 路由。另有确定性测试覆盖等待
 ## 复现
 
 ```sh
-dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
   --filter '*MemoryPartialBatchAllocationBenchmark*' --exporters json
 ```
 

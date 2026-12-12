@@ -11,7 +11,7 @@ BufferQueue
 设计文档：[English](./docs/README.md) | [简体中文](./docs/README.zh-CN.md)
 
 BufferQueue 是一个用 .NET 编写的高性能的缓冲队列实现，支持多线程并发操作。
-包同时支持 .NET 8 和 .NET 10。
+`BufferQueue` 和 `BufferQueue.MemoryMappedFile` 均支持 .NET 8 及以上版本。
 Consumer 进入空闲等待后，新数据到达会直接唤醒消费流程。
 
 BufferQueue 当前提供两种存储模式：
@@ -51,137 +51,80 @@ Consumer 读取和提交。这样就不需要协调多个 Consumer 在同一 Par
 Memory 模式读取已发布数据时不获取追加锁，但提交和容量管理仍需要同步；分区分工不等于整个消费流程无锁。
 实际吞吐还取决于 BatchSize、各 Partition 的数据分布和业务处理成本，具体并发规则见[分区与并发设计](docs/design/partitioning-and-concurrency.zh-CN.md)。
 
-**已测的 1 和 12 Partition 配置均体现了批量写入和消费的优势**：在这些测试中，BufferQueue 的 batch 写入比 Channel
-`WriteAsync` 耗时更低；消费预填充队列时，在实测 BatchSize 为 10、50、100、1000 的配置下，Auto 和 Manual Commit
-也都比 `Channel.ReadAllAsync` 耗时更低，unbounded 和 bounded 均如此。具体配置和数据见
-[单 Partition 报告](docs/benchmarks/memory-single-partition.zh-CN.md)和[12 Partition 报告](docs/benchmarks/memory-multi-partition.zh-CN.md)。
+### Benchmark：.NET 11
 
-**主图优先展示 12 Partition 测试**，是为了展示 12 个 Consumer 各自负责一个 Partition 的消费方式，并让写入和消费采用相同的分区数。
-单 Partition 在同一组内只能使用一个 Consumer，其图表和报告作为补充链接保留在下文。主图配置如下：
+每次测试处理 **8,192 条 `int` 消息**。写入和消费分开测量，bounded 容量为 8,192，不涉及队满等待。
+主图采用 12 个 Partition，便于观察同组 12 个 Consumer 各读一个分区时的表现。单分区时，同一组只能有 1 个 Consumer，写入仍保持 12 路并发。
+主图的耗时和分配量使用相同的并发配置：
 
-| 测试 | BufferQueue | Channel |
+| 测试 | Memory BufferQueue | Channel |
 |---|---|---|
-| 写入 | 12 个 Partition，12 个 Producer task | 一个实例，12 个 Producer task |
-| 消费 | 12 个 Partition，同一 Group 的 12 个 Consumer，每个负责一个 Partition | 一个实例，12 个 reader 竞争读取 |
+| 写入 | 12 路并发写入，共享 1 个 Producer，轮询写入 12 个 Partition | 12 路并发写入同一个 Channel |
+| 消费 | 12 个 Partition，同组 12 个 Consumer，每个负责一个 Partition | 12 个 reader 竞争读取同一个实例 |
 
-两边的并发任务数相同，消费分工方式不同，结果会体现这一差异。写入和消费分别测量，不是同时生产和消费的端到端测试。
-
-测试环境：Apple M2 Max（12 核），macOS 27.0.1 / Arm64，.NET 10.0.0，内置 `System.Threading.Channels` 10.0.0，BenchmarkDotNet 0.15.8（Release）。
+测试环境：Apple M2 Max（12 核，Arm64）、macOS 27.2.1、.NET 11.0.0、BenchmarkDotNet 0.16.0-preview.2，Release 构建。
+[.NET 10 与 .NET 11 对比报告](docs/benchmarks/channel-runtimes.zh-CN.md)列出了单分区和多分区结果、误差及复测命令，
+[完整数据](docs/benchmarks/channel-runtimes.csv)包含两个运行时的全部 332 个案例。
 
 ### 写入性能
 
-这些图表比较异步 Channel `WriteAsync` 与异步 BufferQueue 单条和 batch 写入；`TryWrite` 作为同步参考。
-测试由 12 个 producer task 向一个 Channel 或包含 **12 个 Partition** 的 BufferQueue 写入 8,192 条数据，两边 producer 并发数均为 12。
-BufferQueue 的 Producer task 共享 topic producer，消息按默认的轮询规则路由到 Partition，task 与 Partition 不一一绑定。
-每次 batch 调用提交一个 task 的数据块：通常为 683 条，最后一块为 679 条。
+**批量写入的平均耗时比 Channel 逐条 `WriteAsync` 少约 91%（unbounded）和 93%（bounded）。**
+如果两边都逐条写入，unbounded 下 Channel 更快，bounded 下 BufferQueue 更快。
 
-![unbounded 写入，BufferQueue 12 Partitions，两边均为 12 Producer tasks](docs/benchmarks/memory-multi-partition-produce-unbounded-time.zh-CN.svg)
+![写入耗时：双方各 12 路并发写入，BufferQueue 共享 1 个 Producer、12 个 Partition，Channel 共享 1 个实例](docs/benchmarks/channel-net11-write-time.zh-CN.svg)
 
-![bounded 写入，BufferQueue 12 Partitions，两边均为 12 Producer tasks](docs/benchmarks/memory-multi-partition-produce-bounded-time.zh-CN.svg)
+**12 路并发写入**：把 8,192 条消息分成 12 块，前 11 块各 683 条，最后一块 679 条。每路负责写完一块，
+通过 `Task.Run` 提交给线程池执行。12 指并发写入的路数，实际线程数由线程池决定。
+BufferQueue 的 12 路写入共享 1 个 Producer，不与分区一一绑定；Channel 的 12 路写入共享 1 个 `ChannelWriter`。
+逐条写入共调用 8,192 次，批量写入每块只调用一次 `ProduceAsync(ReadOnlyMemory<int>)`，共 12 次。`TryWrite` 仅作同步参考。
+计时包含队列创建和任务调度。这组测试用默认轮询，不衡量按分区键批量写入的优化效果。
 
-计时包含队列创建和任务调度。bounded 容量足够容纳全部数据，因此测量的是有可用容量时的写入成本，不包含等待空间的耗时。
-
-[12 Partition 测量](docs/benchmarks/memory-multi-partition.zh-CN.md#写入性能)中，BufferQueue batch 写入比 Channel `WriteAsync`
-耗时约少 89–90%，涵盖 unbounded 和 bounded 两种模式，其中也体现了 API 调用次数的差异。
-
-单 Partition 结果也可查看：[unbounded 写入图](docs/benchmarks/memory-single-partition-produce-unbounded-time.zh-CN.svg)、
-[bounded 写入图](docs/benchmarks/memory-single-partition-produce-bounded-time.zh-CN.svg)，两边仍各用 12 个 Producer task。
-在这组单 Partition 测量中，BufferQueue 单条 async 写入比 Channel `WriteAsync` 耗时约少 14–18%，batch 写入约少 80–83%。
+改为[单 Partition](docs/benchmarks/channel-net11-single-write-time.zh-CN.svg)后，双方仍各有 12 路并发写入。
+相比 Channel `WriteAsync`，BufferQueue 单条异步写入的平均耗时在 unbounded 和 bounded 下分别少约 4% 和 23%，批量写入分别少约 82% 和 87%。
 
 ### 消费性能
 
-这些图表通过异步 BufferQueue 消费和 `Channel.ReadAllAsync` 消费预填充队列中的 `8,192` 条 `int` 消息。
-两边都使用 **12 个 Consumer**，每个 Consumer 在独立的 task 中运行。BufferQueue 的同组 Consumer 各自读取一个 Partition，
-Channel 的 12 个 reader 共享一个实例。这组结果同时体现了批量 API 和两种消费组织方式的差异。
+队列预先填满。BufferQueue 的 12 个 Consumer 同属一个组，各读一个分区；Channel 的 12 个 reader 竞争读取同一队列。
+每个 Consumer 或 reader 都通过 `Task.Run` 独立运行一个读取循环。BufferQueue 每批用 `Count()` 统计条数，Manual Commit 每批还会调用 `CommitAsync`。
+Channel 通过 `ReadAllAsync` 逐条计数，不受 `BatchSize` 影响。橙色虚线是 `ReadAllAsync`，灰色点线是同步参考 `TryRead`，均固定使用 `BatchSize = 1` 那一行的均值。
 
-耗时图中的 `BatchSize` 只影响 BufferQueue；Auto Commit、Manual Commit 分别测量，灰色的 `Channel<T>.TryRead` 为同步参考。
+![消费耗时：BufferQueue 12 个 Partition、同组 12 个 Consumer，Channel 1 个实例、12 个 reader](docs/benchmarks/channel-net11-read-time.zh-CN.svg)
 
-这项对比衡量积压数据的批量消费能力：BufferQueue 按批取出并累加 `Count()`，Channel 逐条取出并计数，不聚合成数组，
-体现批量 API 减少调用和异步迭代次数的收益。BufferQueue 创建批次和复制元素的成本已计入；
-不包含应用侧逐条遍历和业务处理，这部分额外成本见[单独的遍历测量](docs/benchmarks/batch-enumeration.zh-CN.md)。
-Channel 也返回批次时的耗时和分配，单独记录在[数组聚合测量](docs/benchmarks/channel-batch-aggregation.zh-CN.md)中；
-[单 Partition 测量](docs/benchmarks/memory-single-partition.zh-CN.md)保留两边各使用一个 Consumer 的耗时和分配结果。
-下方耗时图比较原生 API。数组聚合是在 Channel 之上增加的应用侧工作，额外耗时不能归因于 Channel 原生读取变慢，
-因此这组耗时仅放在链接文档中。
+**`BatchSize` 为 10、50、100、1000 时，两种提交模式的平均耗时都低于 `ReadAllAsync`。**
+`BatchSize = 1` 时，unbounded 下 BufferQueue 更快，bounded 下 Channel 更快。两边的并发数相同，但分区分工和共享队列竞争读取的成本不同。
 
-理解分配差距，请看下方[消费内存分配图](#消费分配量)中的“Channel + 应用侧数组聚合”曲线。
-这些图同样使用 12 个 Consumer，统计双方返回独立批次的分配成本。
+**Manual Commit 还允许应用在处理成功后再提交**。未提交的批次可以重新交付，Channel 没有内建的等价确认、检查点或重放机制。
 
-#### 12 个 Consumer
+在[单 Partition、单 Consumer 测试](docs/benchmarks/channel-net11-single-read-time.zh-CN.svg)中，和 `ReadAllAsync` 相比，
+Auto Commit 在 `BatchSize = 10` 时平均耗时少约 77% 至 80%，在 50 和 100 时少约 90% 至 94%。
+`BatchSize = 1` 时则是 Channel 更快，BufferQueue Auto Commit 的平均耗时约为 `ReadAllAsync` 的 1.3 至 1.4 倍。
 
-BufferQueue 使用 12 个 Partition，Channel 使用一个共享实例。数据来自[12 Partition 测量](docs/benchmarks/memory-multi-partition.zh-CN.md#消费性能)。
-
-![unbounded 消费，BufferQueue 12 Partitions / 12 Consumers，Channel 12 readers](docs/benchmarks/memory-multi-partition-consume-unbounded-12-consumers-time.zh-CN.svg)
-
-![bounded 消费，BufferQueue 12 Partitions / 12 Consumers，Channel 12 readers](docs/benchmarks/memory-multi-partition-consume-bounded-12-consumers-time.zh-CN.svg)
-
-Manual Commit 的计时包含每批读取后的 `CommitAsync`。
-
-**手动提交（Manual Commit）是 BufferQueue 的功能优势**：应用可以先成功处理 batch，再调用 `CommitAsync`，未提交的 batch
-保留重放机会。`Channel<T>` 没有内建的等价确认、checkpoint 或重放机制。
-
-在这组 12 Consumer 的预填充队列测试中，实测 BatchSize 10～1000 时，Auto 和 Manual Commit
-都比 `Channel.ReadAllAsync` 耗时更低，unbounded 和 bounded 均如此。短迭代存在可见波动，误差和完整配置见测量报告。
-
-单 Partition 的结果也可以直接查看：[unbounded 消费图](docs/benchmarks/memory-single-partition-consume-unbounded-1-consumer-time.zh-CN.svg)、
-[bounded 消费图](docs/benchmarks/memory-single-partition-consume-bounded-1-consumer-time.zh-CN.svg)，两边均只有一个 Consumer。
-在这组预填充测试中，**单 Partition 的批量消费也比 `Channel.ReadAllAsync` 更快**：启用 Auto Commit 时，
-BatchSize = 10 的平均耗时减少约 49–53%，BatchSize = 50、100 时减少约 85–93%，涵盖 unbounded 和 bounded 两种模式。
-BatchSize = 1 时仍是 Channel 更快，BufferQueue 平均耗时约为它的 2.5–2.7 倍。
-完整配置和误差见[单 Partition / 单 Consumer 报告](docs/benchmarks/memory-single-partition.zh-CN.md)；这些结论不能套用到上面的 12 Consumer 图表。
-
-数据已经积累时，批量消费的收益更明显。低流量下，调大 BatchSize 不代表每次都能取满；这里测量的是消费积压数据的耗时，
-不是单条消息的交付延迟。
+这里测的是清空积压数据的耗时，包含 BufferQueue 构造和复制批次的成本，不包含业务处理或[应用逐条遍历批次的开销](docs/benchmarks/batch-enumeration.zh-CN.md)。
+消费迭代较短，结果会受任务调度影响。低流量时不一定能取满一批，不能据此推断单条交付延迟。
 
 ### 内存分配
 
-消费内存分配图只比较需要保留 batch 的工作：BufferQueue Auto / Manual Commit 和 Channel 数组聚合。以下数值均表示
-每次 benchmark operation 处理 8,192 条消息产生的累计托管分配量（allocated bytes），不是峰值驻留内存。BufferQueue
-消费测量使用 `Count()` 统计批次条数，Channel 数组聚合使用每批的 `Length`；不包含应用侧逐条遍历和业务处理的分配。
-测试消费预填充数据；分区尾部仍可能取不满 batch，这种情况下也会减少内存分配。
+图中数值是每次处理 8,192 条消息的累计托管分配量，不是峰值内存。
 
-#### 写入分配量
+#### 写入时的内存分配
 
-12 Partition 下，BufferQueue 两种写入 API 在 unbounded 和 bounded 下的分配量约为 54.9–55.1 KiB，
-Channel `WriteAsync` 在两种模式下分别约为 135.5 / 68.3 KiB。
+12 个 Partition 下，BufferQueue 两种写入方式每次分配约 54.8 至 55.2 KiB，Channel `WriteAsync` 在 unbounded 和 bounded 下分别分配约 135.6 和 68.4 KiB。
+[单 Partition](docs/benchmarks/channel-net11-single-write-allocations.zh-CN.svg)下，BufferQueue 在 unbounded 下分配约 36.5 至 36.6 KiB，在 bounded 下约 36.7 KiB。
 
-![unbounded 写入分配，BufferQueue 12 Partitions，两边均为 12 Producer tasks](docs/benchmarks/memory-multi-partition-produce-unbounded-allocations.zh-CN.svg)
+![写入时的内存分配：双方各 12 路并发写入，BufferQueue 12 个 Partition，Channel 1 个实例](docs/benchmarks/channel-net11-write-allocations.zh-CN.svg)
 
-![bounded 写入分配，BufferQueue 12 Partitions，两边均为 12 Producer tasks](docs/benchmarks/memory-multi-partition-produce-bounded-allocations.zh-CN.svg)
+#### 消费时的内存分配
 
-单 Partition 的写入分配图：[unbounded](docs/benchmarks/memory-single-partition-produce-unbounded-allocations.zh-CN.svg)、
-[bounded](docs/benchmarks/memory-single-partition-produce-bounded-allocations.zh-CN.svg)。该配置下，BufferQueue 两种写入 API
-在 unbounded / bounded 下分别约分配 36.4 / 36.6 KiB。
+为比较双方都返回独立批次时的分配量，每个 Channel reader 将 `ReadAllAsync` 逐条读出的数据填入新的 `int[BatchSize]`，
+最后一批只返回已填充的部分，不复用已返回的数组。数组聚合由应用完成。[报告](docs/benchmarks/channel-runtimes.zh-CN.md#批次分配)单独列出读取并组批的总耗时和分配量，前面的原生读取耗时不包含组批操作。
+BufferQueue 返回的批次在后续读取、提交和回收 Segment 后仍然有效。两种提交模式在图中各点的分配量相差不到 0.5%，用 Auto Commit 代表两者。
 
-#### 消费分配量
+![消费时的内存分配：BufferQueue 12 个 Partition、同组 12 个 Consumer，Channel 1 个实例、12 个 reader 分别聚合数组](docs/benchmarks/channel-net11-read-allocations.zh-CN.svg)
 
-Auto / Manual Commit 分配量基本一致，主图合并为一条 `Auto/Manual Commit` 曲线，采用 Auto Commit 测量值，
-与 **Channel + 应用侧数组聚合** 对比。Channel 通过 `ReadAllAsync` 逐条读取，
-每批填入一个新建的 `int[BatchSize]`，最后不满的一批只返回已填充前缀，不池化或复用已返回数组。BatchSize 同时
-控制 BufferQueue 和新增的 Channel 数组聚合路径，数组创建和填充的成本计入测量。
-
-BufferQueue 同样返回独立快照，在后续 pull、commit 和 segment 回收后仍然有效。下图沿用 **12 个 Consumer** 的配置：
-BufferQueue 每个 Consumer 读取自己的 Partition，Channel 的 12 个 reader 共享一个实例并各自组 batch。
-不同的分工方式会影响尾部不满批次的数量和分配量。Channel 逐条读取的
-分配量仍能反映原生数据交接的成本，但未包含生成可保留批次的成本，因此对本批量消费对比的参考有限。详见
-[Channel 逐条读取内存分配参考](docs/benchmarks/memory-multi-partition.zh-CN.md#channel-逐条读取参考)，以及完整的
-[单 Partition 测量](docs/benchmarks/memory-single-partition.zh-CN.md)和[12 Partition 数组聚合测量](docs/benchmarks/channel-batch-aggregation.zh-CN.md)，
-其中记录各配置的耗时、分配，以及分区和尾部批次行为的差异。
-
-##### 12 个 Consumer
-
-![unbounded 消费分配，BufferQueue 12 Partitions / 12 Consumers，Channel 12 readers](docs/benchmarks/memory-multi-partition-consume-unbounded-12-consumers-allocations.zh-CN.svg)
-
-![bounded 消费分配，BufferQueue 12 Partitions / 12 Consumers，Channel 12 readers](docs/benchmarks/memory-multi-partition-consume-bounded-12-consumers-allocations.zh-CN.svg)
-
-作为单 Consumer 参考，1 Partition / 1 Consumer 下，BatchSize 1 / 100 / 1000 的 BufferQueue 分配约为
-193 / 35.3 / 33.5 KiB，Auto / Manual 结果接近；Channel 数组聚合约为 257 / 35.1 / 36.5 KiB。
-单 Consumer、BatchSize 10～100 的分配量基本持平，1 或 12 Partition 的记录均如此；这不代表耗时持平。
-
-完整配置和测量数据见[12 Partition benchmark 报告](docs/benchmarks/memory-multi-partition.zh-CN.md)和
-[Channel 数组聚合测量](docs/benchmarks/channel-batch-aggregation.zh-CN.md)。
-[单 Partition benchmark 报告](docs/benchmarks/memory-single-partition.zh-CN.md)保留单 Partition 写入和单 Consumer 参考的数据。
-单 Partition 与 12 Partition 数据来自独立测量，不能据此计算增加 partition 带来的加速比。
+分区和 reader 的分工会影响末尾不足一批的数据量。以[单 Partition、单 Consumer](docs/benchmarks/channel-net11-single-read-allocations.zh-CN.svg)为例，`BatchSize` 为 1、100、1000 时，
+BufferQueue 分别分配约 193.7、35.6、33.9 KiB，Channel 加数组聚合分别约为 257.6、35.5、36.9 KiB。
+在单 Consumer、1 或 12 个 Partition 下，批大小为 10、50、100 时两者分配量接近，不代表耗时也接近。
+单分区和多分区分别测量，不能据此计算增加分区带来的加速比。
 
 ## 适用场景
 

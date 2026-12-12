@@ -5,7 +5,7 @@
 BufferQueue 是一个按 topic 划分的强类型队列，支持并发生产和按 partition 批量消费。核心包包含分段
 Memory 存储、consumer group、pull/push consumer，以及自动提交和手动提交两种消费方式。
 
-BufferQueue 支持 .NET 8 和 .NET 10。
+BufferQueue 支持 .NET 8 及以上版本。
 
 ## 安装
 

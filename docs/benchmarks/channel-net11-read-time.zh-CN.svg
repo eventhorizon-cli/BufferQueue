@@ -1,0 +1,155 @@
+<svg width="1080" height="495" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 1080 495">
+<rect width="1080" height="495" x="0" y="0" fill="#ffffff"></rect>
+<path d="M82 426.5L504 426.5" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-6"></path>
+<path d="M82 340.5L504 340.5" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-6"></path>
+<path d="M82 254.5L504 254.5" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-6"></path>
+<path d="M82 194.5L504 194.5" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-6"></path>
+<path d="M613 426.5L1035 426.5" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-6"></path>
+<path d="M613 340.5L1035 340.5" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-6"></path>
+<path d="M613 254.5L1035 254.5" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-6"></path>
+<path d="M613 194.5L1035 194.5" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(293 460)" fill="#44586b">BatchSize</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(824 460)" fill="#44586b">BatchSize</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(70 426)" fill="#44586b">10</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(70 340.0413)" fill="#44586b">100</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(70 254.0826)" fill="#44586b">1,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(70 194)" fill="#44586b">5,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(601 426)" fill="#44586b">10</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(601 340.0413)" fill="#44586b">100</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(601 254.0826)" fill="#44586b">1,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(601 194)" fill="#44586b">5,000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(82 437)" fill="#44586b">1</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(187.5 437)" fill="#44586b">10</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(293 437)" fill="#44586b">50</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(398.5 437)" fill="#44586b">100</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(504 437)" fill="#44586b">1000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(613 437)" fill="#44586b">1</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(718.5 437)" fill="#44586b">10</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(824 437)" fill="#44586b">50</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(929.5 437)" fill="#44586b">100</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(1035 437)" fill="#44586b">1000</text>
+<g clip-path="url(#chart-c0)">
+<path d="M82 207.3L187.5 207.3L293 207.3L398.5 207.3L504 207.3" fill="none" pointer-events="visible" stroke="#64768b" stroke-width="2" stroke-dasharray="2" stroke-linejoin="bevel" class="chart-cls-8"></path>
+</g>
+<g clip-path="url(#chart-c1)">
+<path d="M82 206L187.5 206L293 206L398.5 206L504 206" fill="none" pointer-events="visible" stroke="#b95912" stroke-width="3" stroke-dasharray="12,6" stroke-linejoin="bevel" class="chart-cls-8"></path>
+</g>
+<g clip-path="url(#chart-c2)">
+<path d="M82 236.1L187.5 331.9L293 396.4L398.5 404.9L504 410.1" fill="none" pointer-events="visible" stroke="#2363b8" stroke-width="3" stroke-linejoin="bevel" class="chart-cls-8"></path>
+</g>
+<g clip-path="url(#chart-c3)">
+<path d="M82 233.2L187.5 330.9L293 393.8L398.5 401.8L504 411" fill="none" pointer-events="visible" stroke="#008471" stroke-width="3" stroke-dasharray="12,6" stroke-linejoin="bevel" class="chart-cls-8"></path>
+</g>
+<g clip-path="url(#chart-c4)">
+<path d="M613 271.8L718.5 271.8L824 271.8L929.5 271.8L1035 271.8" fill="none" pointer-events="visible" stroke="#64768b" stroke-width="2" stroke-dasharray="2" stroke-linejoin="bevel" class="chart-cls-8"></path>
+</g>
+<g clip-path="url(#chart-c5)">
+<path d="M613 242.8L718.5 242.8L824 242.8L929.5 242.8L1035 242.8" fill="none" pointer-events="visible" stroke="#b95912" stroke-width="3" stroke-dasharray="12,6" stroke-linejoin="bevel" class="chart-cls-8"></path>
+</g>
+<g clip-path="url(#chart-c6)">
+<path d="M613 232.6L718.5 322.9L824 390.7L929.5 401.4L1035 411.9" fill="none" pointer-events="visible" stroke="#2363b8" stroke-width="3" stroke-linejoin="bevel" class="chart-cls-8"></path>
+</g>
+<g clip-path="url(#chart-c7)">
+<path d="M613 228.6L718.5 324.8L824 389.5L929.5 405.5L1035 415.1" fill="none" pointer-events="visible" stroke="#008471" stroke-width="3" stroke-dasharray="12,6" stroke-linejoin="bevel" class="chart-cls-8"></path>
+</g>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(6.5,0,0,6.5,82,236.1072)" fill="white" stroke="#2363b8" stroke-width="0.46153846153846156" class="chart-cls-9"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(6.5,0,0,6.5,187.5,331.8538)" fill="white" stroke="#2363b8" stroke-width="0.46153846153846156" class="chart-cls-9"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(6.5,0,0,6.5,293,396.3972)" fill="white" stroke="#2363b8" stroke-width="0.46153846153846156" class="chart-cls-9"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(6.5,0,0,6.5,398.5,404.8664)" fill="white" stroke="#2363b8" stroke-width="0.46153846153846156" class="chart-cls-9"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(6.5,0,0,6.5,504,410.0696)" fill="white" stroke="#2363b8" stroke-width="0.46153846153846156" class="chart-cls-9"></path>
+<path d="M0 -1L1 0L0 1L-1 0Z" transform="matrix(4.5,0,0,4.5,82,233.2377)" fill="#008471" stroke="#008471" stroke-width="0" class="chart-cls-10"></path>
+<path d="M0 -1L1 0L0 1L-1 0Z" transform="matrix(4.5,0,0,4.5,187.5,330.8913)" fill="#008471" stroke="#008471" stroke-width="0" class="chart-cls-10"></path>
+<path d="M0 -1L1 0L0 1L-1 0Z" transform="matrix(4.5,0,0,4.5,293,393.8134)" fill="#008471" stroke="#008471" stroke-width="0" class="chart-cls-10"></path>
+<path d="M0 -1L1 0L0 1L-1 0Z" transform="matrix(4.5,0,0,4.5,398.5,401.8102)" fill="#008471" stroke="#008471" stroke-width="0" class="chart-cls-10"></path>
+<path d="M0 -1L1 0L0 1L-1 0Z" transform="matrix(4.5,0,0,4.5,504,411.0222)" fill="#008471" stroke="#008471" stroke-width="0" class="chart-cls-10"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(6.5,0,0,6.5,613,232.6408)" fill="white" stroke="#2363b8" stroke-width="0.46153846153846156" class="chart-cls-9"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(6.5,0,0,6.5,718.5,322.9271)" fill="white" stroke="#2363b8" stroke-width="0.46153846153846156" class="chart-cls-9"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(6.5,0,0,6.5,824,390.7441)" fill="white" stroke="#2363b8" stroke-width="0.46153846153846156" class="chart-cls-9"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(6.5,0,0,6.5,929.5,401.3853)" fill="white" stroke="#2363b8" stroke-width="0.46153846153846156" class="chart-cls-9"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(6.5,0,0,6.5,1035,411.9095)" fill="white" stroke="#2363b8" stroke-width="0.46153846153846156" class="chart-cls-9"></path>
+<path d="M0 -1L1 0L0 1L-1 0Z" transform="matrix(4.5,0,0,4.5,613,228.5514)" fill="#008471" stroke="#008471" stroke-width="0" class="chart-cls-10"></path>
+<path d="M0 -1L1 0L0 1L-1 0Z" transform="matrix(4.5,0,0,4.5,718.5,324.7733)" fill="#008471" stroke="#008471" stroke-width="0" class="chart-cls-10"></path>
+<path d="M0 -1L1 0L0 1L-1 0Z" transform="matrix(4.5,0,0,4.5,824,389.5074)" fill="#008471" stroke="#008471" stroke-width="0" class="chart-cls-10"></path>
+<path d="M0 -1L1 0L0 1L-1 0Z" transform="matrix(4.5,0,0,4.5,929.5,405.5295)" fill="#008471" stroke="#008471" stroke-width="0" class="chart-cls-10"></path>
+<path d="M0 -1L1 0L0 1L-1 0Z" transform="matrix(4.5,0,0,4.5,1035,415.1444)" fill="#008471" stroke="#008471" stroke-width="0" class="chart-cls-10"></path>
+<path d="M-5 -5l953.5 0l0 27l-953.5 0Z" transform="translate(68.24 106)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#b7b9be" stroke-width="0" class="chart-cls-6"></path>
+<path d="M0 7L29 7" transform="translate(69.24 107.5)" fill="#000" stroke="#b95912" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="butt" stroke-miterlimit="10" class="chart-cls-6"></path>
+<path d="M20.1 7A5.6 5.6 0 1 1 20.1 6.4A5.6 5.6 0 0 1 20.1 7" transform="translate(69.24 107.5)" fill="#b95912" stroke="#b95912" stroke-width="0" stroke-linecap="butt" stroke-miterlimit="10" class="chart-cls-6"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" xml:space="preserve" x="34" y="7" transform="translate(69.24 107.5)" fill="#162d42">Channel · ReadAllAsync</text>
+<path d="M-1 -1.5l231.2 0l0 17l-231.2 0Z" transform="translate(69.24 107.5)" fill="none" pointer-events="visible" class="chart-cls-11"></path>
+<path d="M0 7L29 7" transform="translate(338.42 107.5)" fill="#000" stroke="#64768b" stroke-width="2" stroke-dasharray="2" stroke-linecap="butt" stroke-miterlimit="10" class="chart-cls-6"></path>
+<path d="M20.1 7A5.6 5.6 0 1 1 20.1 6.4A5.6 5.6 0 0 1 20.1 7" transform="translate(338.42 107.5)" fill="#fff" stroke="#64768b" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" class="chart-cls-6"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" xml:space="preserve" x="34" y="7" transform="translate(338.42 107.5)" fill="#162d42">Channel · TryRead</text>
+<path d="M-1 -1.5l190.4 0l0 17l-190.4 0Z" transform="translate(338.42 107.5)" fill="none" pointer-events="visible" class="chart-cls-11"></path>
+<path d="M0 7L29 7" transform="translate(566.8 107.5)" fill="#000" stroke="#2363b8" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" class="chart-cls-6"></path>
+<path d="M20.1 7A5.6 5.6 0 1 1 20.1 6.4A5.6 5.6 0 0 1 20.1 7" transform="translate(566.8 107.5)" fill="white" stroke="#2363b8" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" class="chart-cls-6"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" xml:space="preserve" x="34" y="7" transform="translate(566.8 107.5)" fill="#162d42">BufferQueue · Auto</text>
+<path d="M-1 -1.5l193.6 0l0 17l-193.6 0Z" transform="translate(566.8 107.5)" fill="none" pointer-events="visible" class="chart-cls-11"></path>
+<path d="M0 7L29 7" transform="translate(798.41 107.5)" fill="#000" stroke="#008471" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="butt" stroke-miterlimit="10" class="chart-cls-6"></path>
+<path d="M14.5 1.4L20.1 7L14.5 12.6L8.9 7Z" transform="translate(798.41 107.5)" fill="#008471" stroke="#008471" stroke-width="0" stroke-linecap="butt" stroke-miterlimit="10" class="chart-cls-6"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" xml:space="preserve" x="34" y="7" transform="translate(798.41 107.5)" fill="#162d42">BufferQueue · Manual</text>
+<path d="M-1 -1.5l214.4 0l0 17l-214.4 0Z" transform="translate(798.41 107.5)" fill="none" pointer-events="visible" class="chart-cls-11"></path>
+<path d="M-5 -5l499.6 0l0 34l-499.6 0Z" transform="translate(27 20)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="chart-cls-6"></path>
+<path d="M-5 -5l202.8 0l0 27l-202.8 0Z" transform="translate(859.22 25)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="chart-cls-6"></path>
+<path d="M-5 -5l805.3 0l0 29l-805.3 0Z" transform="translate(27 62)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="chart-cls-6"></path>
+<path d="M-5 -5l105.8 0l0 29l-105.8 0Z" transform="translate(239 156)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="chart-cls-6"></path>
+<path d="M-5 -5l84.5 0l0 29l-84.5 0Z" transform="translate(782 156)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="chart-cls-6"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:24px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;font-weight:bold;" xml:space="preserve" y="12" transform="translate(27 20)" fill="#162d42">消费预填充队列   /   平均耗时 (µs)，对数刻度</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" xml:space="preserve" y="8.5" transform="translate(859.22 25)" fill="#64768b">.NET 11     ·     8,192 int</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:19px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" xml:space="preserve" y="9.5" transform="translate(27 62)" fill="#36536b">BufferQueue：12 个 Partition，同组 12 个 Consumer     |     Channel：1 个实例，12 个 reader</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:19px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;font-weight:bold;" y="9.5" transform="translate(239 156)" fill="#162d42">unbounded</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:19px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;font-weight:bold;" y="9.5" transform="translate(782 156)" fill="#162d42">bounded</text>
+<defs >
+<clipPath id="chart-c0">
+<path d="M81 193l424 0l0 234l-424 0Z" fill="#000" class="chart-cls-7"></path>
+</clipPath>
+<clipPath id="chart-c1">
+<path d="M80 192.5l426 0l0 235l-426 0Z" fill="#000" class="chart-cls-7"></path>
+</clipPath>
+<clipPath id="chart-c2">
+<path d="M80 192.5l426 0l0 235l-426 0Z" fill="#000" class="chart-cls-7"></path>
+</clipPath>
+<clipPath id="chart-c3">
+<path d="M80 192.5l426 0l0 235l-426 0Z" fill="#000" class="chart-cls-7"></path>
+</clipPath>
+<clipPath id="chart-c4">
+<path d="M612 193l424 0l0 234l-424 0Z" fill="#000" class="chart-cls-7"></path>
+</clipPath>
+<clipPath id="chart-c5">
+<path d="M611 192.5l426 0l0 235l-426 0Z" fill="#000" class="chart-cls-7"></path>
+</clipPath>
+<clipPath id="chart-c6">
+<path d="M611 192.5l426 0l0 235l-426 0Z" fill="#000" class="chart-cls-7"></path>
+</clipPath>
+<clipPath id="chart-c7">
+<path d="M611 192.5l426 0l0 235l-426 0Z" fill="#000" class="chart-cls-7"></path>
+</clipPath>
+</defs>
+<style ><![CDATA[
+.chart-cls-6:hover {
+pointer-events:none;
+}
+.chart-cls-7:hover {
+cursor:pointer;
+fill:rgba(0,0,0,1);
+}
+.chart-cls-8:hover {
+cursor:pointer;
+}
+.chart-cls-9:hover {
+cursor:pointer;
+fill:rgba(255,255,255,1);
+}
+.chart-cls-10:hover {
+cursor:pointer;
+fill:rgba(0,145,124,1);
+}
+.chart-cls-11:hover {
+cursor:pointer;
+fill:rgba(0,0,0,0);
+}
+
+]]>
+
+</style>
+</svg>

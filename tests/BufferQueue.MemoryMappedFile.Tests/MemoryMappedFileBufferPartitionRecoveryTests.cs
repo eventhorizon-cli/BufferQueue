@@ -4,6 +4,21 @@ namespace BufferQueue.MemoryMappedFile.Tests;
 
 public class MemoryMappedFileBufferPartitionRecoveryTests
 {
+    [Fact]
+    public void Enqueue_Writes_Little_Endian_Length_At_Unaligned_Record_Boundaries()
+    {
+        using var temporaryDirectory = new TemporaryDirectory();
+        var options = CreateOptions(temporaryDirectory.Path);
+        using (var partition = new MemoryMappedFileBufferPartition<int>(0, options))
+        {
+            partition.Enqueue(1);
+            partition.Enqueue(2);
+        }
+
+        var bytes = File.ReadAllBytes(GetSegmentPath(options));
+        Assert.Equal(new byte[] { 4, 0, 0, 0, 1, 0, 0, 0, 0xBB, 4, 0, 0, 0, 2, 0, 0, 0, 0xBB }, bytes[..18]);
+    }
+
     [Theory]
     [InlineData(0, 0)]
     [InlineData(-2, 0)]

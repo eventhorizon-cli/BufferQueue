@@ -5,7 +5,7 @@
 BufferQueue.MemoryMappedFile 是 BufferQueue 的可选本地持久化存储实现。它将序列化后的记录写入按
 partition 划分的内存映射分段文件，并持久化 producer checkpoint 和已提交的 consumer offset。
 
-该包支持 .NET 8 和 .NET 10。它面向单个活动 queue 实例设计，不负责协调多个进程同时向同一个 topic
+该包支持 .NET 8 及以上版本。它面向单个活动 queue 实例设计，不负责协调多个进程同时向同一个 topic
 目录写入数据。
 
 ## 安装

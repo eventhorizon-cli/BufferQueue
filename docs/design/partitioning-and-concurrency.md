@@ -97,6 +97,13 @@ For a bounded Memory topic in `Wait` mode, an input batch larger than the config
 processed as consecutive capacity-sized slices. Each slice applies the same per-item routing, so
 round-robin selection continues across slice boundaries and equal partition keys retain input order
 within their selected partition.
+In `Fail` mode, an oversized batch is rejected without invoking the selector.
+
+For keyed Memory writes, a one-item batch or slice takes the single-item path. For a batch or slice
+with multiple items, the producer calls the selector once per item in input order before reserving
+capacity. An index array tracks the write order within each partition. If capacity is unavailable
+and the producer must wait, it copies only the current batch or slice and reuses the routing
+decisions when it resumes.
 
 ## In-Process Concurrency
 
@@ -125,7 +132,9 @@ The queue is designed for concurrent production and consumption within one proce
   may use an older set and notify a consumer that has just been unregistered; unregistration does not
   wait for such notifications to finish. A new consumer reads available data before waiting, so
   missing an older notification set does not by itself lose a wake-up.
-- Consumer wait and wake-up state is protected by `ReaderWriterLockSlim`.
+- MemoryMappedFile partitions publish a new notification array when consumer membership changes.
+  After publishing a record, the producer reads the array once and notifies consumers outside the
+  locks. As in Memory mode, an in-flight notification can still reach a recently removed consumer.
 - MemoryMappedFile producer and consumer checkpoints use replace-or-move semantics, so readers do
   not observe partially written offset files.
 

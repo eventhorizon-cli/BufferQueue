@@ -1,12 +1,10 @@
 using System.Threading.Channels;
 using BenchmarkDotNet.Attributes;
-using BenchmarkDotNet.Jobs;
 using BufferQueue.Memory;
 
 namespace BufferQueue.Benchmarks;
 
 [SimpleJob(
-    RuntimeMoniker.Net10_0,
     launchCount: 1,
     warmupCount: 6,
     iterationCount: 15,

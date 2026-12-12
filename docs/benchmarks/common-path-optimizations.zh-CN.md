@@ -69,14 +69,14 @@ minimum-progress cache 候选全部拒绝，不合入代码。
 运行 notification 对比：
 
 ```bash
-dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
   --filter '*MemoryNotificationOptimizationBenchmark*' --warmupCount 6 --iterationCount 20
 ```
 
 运行顺序 sparse-batch path：
 
 ```bash
-dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
   --filter '*MemorySparseBatchBenchmark*' --warmupCount 6 --iterationCount 20
 ```
 
@@ -86,7 +86,7 @@ Auto/Manual Commit 路径。复现已保留的通知优化时，应使用相同 
 运行当前 group-progress 工作负载：
 
 ```bash
-dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
   --filter '*MemoryGroupProgressOptimizationBenchmark*' --warmupCount 6 --iterationCount 20
 ```
 

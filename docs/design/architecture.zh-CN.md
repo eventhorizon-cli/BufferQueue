@@ -13,7 +13,8 @@ BufferQueue 是一个面向 .NET 的、按 topic 划分的强类型缓冲队列�
 - MemoryMappedFile 把序列化记录写入内存映射分段文件，并持久化 producer offset 和已提交的
   consumer offset。
 
-包同时多目标支持 .NET 8 和 .NET 10。benchmark 有意只运行在 .NET 10。
+两个库项目的目标框架均为 `net8.0` 和 `net10.0`。基准测试项目的目标框架为 `net10.0`，
+使用 .NET SDK 11.0.100 或更高版本构建时还会生成 `net11.0` 版本。
 
 两种模式共享 producer、pull consumer、consumer group、partition 分配、批量消费和等待唤醒语义。
 存储差异被隔离在内部 partition 抽象之后。
