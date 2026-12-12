@@ -13,7 +13,8 @@ with pluggable storage implementations:
 - MemoryMappedFile stores serialized records in memory-mapped segment files and persists producer
   and committed consumer offsets.
 
-The packages multi-target .NET 8 and .NET 10. Benchmarks intentionally target .NET 10 only.
+Both library projects target `net8.0` and `net10.0`. The benchmark project targets `net10.0` and also builds
+for `net11.0` when using .NET SDK 11.0.100 or later.
 
 Both modes share producer, pull-consumer, consumer-group, partition-assignment, batching, and
 wake-up semantics. Storage-specific behavior is isolated behind the internal partition abstraction.

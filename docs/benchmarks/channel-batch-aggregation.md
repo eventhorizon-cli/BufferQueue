@@ -135,9 +135,9 @@ The shared aggregation helper is [`ChannelBatchConsumption`](../../tests/BufferQ
 ## Reproduce
 
 ```sh
-dotnet run -c Release --project tests/BufferQueue.Benchmarks -- --filter '*ChannelVsMemoryBufferQueueConsumeBenchmark.Channel_ReadAllAsync_Batched' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks -- --filter '*ChannelVsMemoryBufferQueueConsumeBenchmark.Channel_ReadAllAsync_Batched' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
 ```
 
 The code uses `Environment.ProcessorCount` for the multi-consumer count and BufferQueue partition count. The recorded
-machine has 12 logical processors; rerunning elsewhere may change that topology. The original series in the README
-retain their recorded values; all 113 original cases were rerun successfully before this separate 20-case measurement.
+machine has 12 logical processors; rerunning elsewhere may change that topology. All 113 original cases were rerun
+successfully before this separate 20-case measurement. The current README uses [new .NET 11 results](channel-runtimes.md).

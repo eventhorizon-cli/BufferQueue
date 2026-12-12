@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -150,18 +149,19 @@ internal sealed class MemoryBufferProducer<T>(
             return HandleFullBatch(items, null, cancellationToken);
         }
 
-        var itemsByPartition = GroupItemsByPartition(items.Span);
-        if (TryEnqueueBatchConcurrent(itemsByPartition, items.Length))
+        var span = items.Span;
+        var routing = GroupItemsByPartition(span);
+        if (TryEnqueueBatchConcurrent(span, routing))
         {
             return ValueTask.CompletedTask;
         }
 
-        return HandleFullBatch(items, itemsByPartition, cancellationToken);
+        return HandleFullBatch(items, routing, cancellationToken);
     }
 
     private ValueTask HandleFullBatch(
         ReadOnlyMemory<T> items,
-        List<T>?[]? itemsByPartition,
+        int[]? routing,
         CancellationToken cancellationToken)
     {
         if (_fullMode == BufferQueueFullMode.Fail)
@@ -169,7 +169,8 @@ internal sealed class MemoryBufferProducer<T>(
             throw CreateQueueFullException("batch");
         }
 
-        return EnqueueBatchWhenCapacityAvailableAsync(items, itemsByPartition, cancellationToken);
+        var pendingItems = routing == null ? items : items.ToArray();
+        return EnqueueBatchWhenCapacityAvailableAsync(pendingItems, routing, cancellationToken);
     }
 
     private ValueTask HandleFullRoundRobinBatch(
@@ -294,8 +295,7 @@ internal sealed class MemoryBufferProducer<T>(
             return TryEnqueueBatchSerialized(items);
         }
 
-        var itemsByPartition = GroupItemsByPartition(items);
-        return TryEnqueueBatchConcurrent(itemsByPartition, items.Length);
+        return TryEnqueueBatchConcurrent(items, GroupItemsByPartition(items));
     }
 
     private bool TryEnqueueBatchSerialized(ReadOnlySpan<T> items)
@@ -310,15 +310,15 @@ internal sealed class MemoryBufferProducer<T>(
         return true;
     }
 
-    private bool TryEnqueueBatchConcurrent(List<T>?[] itemsByPartition, int itemCount)
+    private bool TryEnqueueBatchConcurrent(ReadOnlySpan<T> items, int[] routing)
     {
         var capacityGate = _capacityGate;
-        if (capacityGate != null && !capacityGate.TryAcquire((ulong)itemCount))
+        if (capacityGate != null && !capacityGate.TryAcquire((ulong)items.Length))
         {
             return false;
         }
 
-        AppendBatchConcurrent(itemsByPartition, itemCount, capacityGate);
+        AppendBatchConcurrent(items, routing, capacityGate);
         return true;
     }
 
@@ -373,19 +373,19 @@ internal sealed class MemoryBufferProducer<T>(
 
     private async ValueTask EnqueueBatchWhenCapacityAvailableAsync(
         ReadOnlyMemory<T> items,
-        List<T>?[]? itemsByPartition,
+        int[]? routing,
         CancellationToken cancellationToken)
     {
         var capacityGate = _capacityGate!;
         await capacityGate.AcquireAsync((ulong)items.Length, cancellationToken).ConfigureAwait(false);
 
-        if (itemsByPartition == null)
+        if (routing == null)
         {
             AppendBatchSerialized(items.Span, capacityGate);
         }
         else
         {
-            AppendBatchConcurrent(itemsByPartition, items.Length, capacityGate);
+            AppendBatchConcurrent(items.Span, routing, capacityGate);
         }
     }
 
@@ -514,58 +514,73 @@ internal sealed class MemoryBufferProducer<T>(
     }
 
     private void AppendBatchConcurrent(
-        List<T>?[] itemsByPartition,
-        int itemCount,
+        ReadOnlySpan<T> items,
+        int[] routing,
         MemoryBufferCapacityGate? capacityGate)
     {
-        var modifiedPartitions = partitions.Length <= 128
-            ? stackalloc bool[partitions.Length]
-            : new bool[partitions.Length];
+        var visitedPartitions = 0;
         var appendedCount = 0;
 
         try
         {
             for (var partitionIndex = 0; partitionIndex < partitions.Length; partitionIndex++)
             {
-                var partitionItems = itemsByPartition[partitionIndex];
-                if (partitionItems == null)
+                var link = routing[partitionIndex];
+                if (link == 0)
                 {
                     continue;
                 }
 
                 var partition = partitions[partitionIndex];
-                modifiedPartitions[partitionIndex] = true;
+                visitedPartitions = partitionIndex + 1;
                 lock (partition.AppendLock)
                 {
-                    foreach (var item in partitionItems)
+                    while (link != 0)
                     {
-                        partition.AppendFromSerializedProducer(item);
+                        partition.AppendFromSerializedProducer(items[link - partitions.Length]);
                         appendedCount++;
+                        link = routing[link];
                     }
                 }
             }
         }
         catch
         {
-            capacityGate?.Release((ulong)(itemCount - appendedCount));
+            capacityGate?.Release((ulong)(items.Length - appendedCount));
             throw;
         }
         finally
         {
-            NotifyConsumers(modifiedPartitions);
+            for (var partitionIndex = 0; partitionIndex < visitedPartitions; partitionIndex++)
+            {
+                if (routing[partitionIndex] != 0)
+                {
+                    partitions[partitionIndex].NotifyConsumers();
+                }
+            }
         }
     }
 
-    private List<T>?[] GroupItemsByPartition(ReadOnlySpan<T> items)
+    private int[] GroupItemsByPartition(ReadOnlySpan<T> items)
     {
-        var itemsByPartition = new List<T>?[partitions.Length];
-        foreach (var item in items)
+        var partitionCount = partitions.Length;
+        var routing = new int[checked(partitionCount + items.Length)];
+        var tails = partitionCount <= 128 ? stackalloc int[partitionCount] : new int[partitionCount];
+        for (var partitionIndex = 0; partitionIndex < partitionCount; partitionIndex++)
         {
-            var partitionIndex = SelectPartitionIndex(item);
-            (itemsByPartition[partitionIndex] ??= []).Add(item);
+            tails[partitionIndex] = partitionIndex;
         }
 
-        return itemsByPartition;
+        // Partition heads precede the item links. Zero terminates each chain.
+        for (var index = 0; index < items.Length; index++)
+        {
+            ref var tail = ref tails[SelectPartitionIndex(items[index])];
+            var link = partitionCount + index;
+            routing[tail] = link;
+            tail = link;
+        }
+
+        return routing;
     }
 
     private MemoryBufferPartition<T> Append(T item)

@@ -78,6 +78,11 @@ MMF 日志仍可读取，但同 key 的新消息可能进入其他 partition，�
 
 bounded Memory topic 处于 `Wait` 模式时，超过配置容量的输入批次会被切成连续的容量大小切片。每个切片仍按
 单条数据路由，因此 round-robin 会跨切片继续轮转；相同 PartitionKey 在其选定 partition 内仍保持输入顺序。
+`Fail` 模式直接拒绝超过容量的批次，不调用 selector。
+
+Memory 队列按分区键写入时，只有一条数据的批次或切片走单条写入路径。对包含多条数据的批次或切片，
+producer 在预留容量前按输入顺序为每条数据调用一次 selector，用索引数组记录各分区的写入顺序。
+需要等待容量时，producer 只复制当前批次或切片的数据，恢复写入时沿用原来的路由结果。
 
 ## 单进程并发
 
@@ -100,7 +105,8 @@ Queue 的设计目标是在一个进程内并发生产和消费：
   在锁外遍历，因此生产路径不会复制集合，也不会为每条数据新增通知锁。在途通知可能仍使用旧集合，并通知刚刚
   注销的 consumer；注销不会等待这类通知完成。新 consumer 会先读取已有数据再进入等待，因此没有出现在旧通知
   集合中本身不会导致丢失唤醒。
-- Consumer 等待和唤醒状态受 `ReaderWriterLockSlim` 保护。
+- MemoryMappedFile 分区只在 consumer 成员变化时更新通知数组。每条记录发布后，producer 读取一次数组，
+  在锁外通知其中的 consumer。与 Memory 模式一样，已经开始的通知仍可能送达刚注销的 consumer。
 - MemoryMappedFile 的 producer 和 consumer checkpoint 使用 replace-or-move 语义，读取方不会看到
   部分写入的 offset 文件。
 

@@ -6,8 +6,9 @@
 
 ## Scope and Data
 
-This report retains the 12-partition measurements used by the root README's production and twelve-consumer charts.
-The consumption allocation charts also use the [Channel array-batching measurements](channel-batch-aggregation.md).
+This report preserves the earlier .NET 10 measurements with 12 partitions. The current README charts use the
+[.NET 11 results](channel-runtimes.md).
+The consumption allocation charts in this report also use the [Channel array-batching measurements](channel-batch-aggregation.md).
 The separate [single-partition report](memory-single-partition.md) provides supplementary results. The checked-in summary file is
 [memory-multi-partition-results.csv](memory-multi-partition-results.csv). It contains the eight producer rows and the 105 rows from the
 three consume benchmark classes. The CSV retains the measured mean, error, standard deviation, allocation, and every
@@ -89,8 +90,7 @@ Allocation is `Allocated_B / 1024` in KiB, rounded to two decimals: cumulative m
 
 ### Workload
 
-The README's main consumption charts use this report's twelve-consumer results. This report also retains results
-with twelve partitions and one consumer; consumer count must not be used to infer partition count.
+Both the one-consumer and twelve-consumer configurations here use twelve partitions.
 Time and allocation charts appear below. The
 [single-partition report](memory-single-partition.md) provides a separate one-partition, one-consumer reference.
 
@@ -372,7 +372,7 @@ complete-key hashing takes more time as keys get longer.
 Run this producer benchmark with:
 
 ```bash
-dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- --filter '*MemoryBufferPartitionerBenchmark*'
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- --filter '*MemoryBufferPartitionerBenchmark*'
 ```
 
 The separate [`StringPartitionRoutingBenchmark`](../../tests/BufferQueue.Benchmarks/StringPartitionRoutingBenchmark.cs)
@@ -383,12 +383,12 @@ Its results are per routing call and exclude queue writes; the table above comes
 Run the key-length benchmark with:
 
 ```bash
-dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- --filter '*StringPartitionRoutingBenchmark*'
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- --filter '*StringPartitionRoutingBenchmark*'
 ```
 
 ### Read-path Optimization Measurements
 
-These earlier focused comparisons are retained separately from the refreshed README data; they were not rerun here.
+These earlier focused comparisons were not rerun for this report.
 Both use the same historical baseline that already
 included the Frozen reader lookup experiment, minimum-reader scan changes, the published segment-range check, and the
 producer lock-handoff fix. The second comparison does not include the first comparison's code change.
@@ -464,8 +464,8 @@ Benchmark sources:
 Run the producer and consumer classes separately and sequentially:
 
 ```sh
-dotnet run --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.ChannelVsMemoryBufferQueueProduceBenchmark.*' --exporters json
-dotnet run --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.UnboundedChannelVsMemoryBufferQueueConsumeBenchmark.*' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
-dotnet run --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.BoundedChannelVsMemoryBufferQueueConsumeBenchmark.*' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
-dotnet run --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.SingleReaderChannelVsMemoryBufferQueueConsumeBenchmark.*' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
+dotnet run -f net10.0 --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.ChannelVsMemoryBufferQueueProduceBenchmark.*' --exporters json
+dotnet run -f net10.0 --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.UnboundedChannelVsMemoryBufferQueueConsumeBenchmark.*' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
+dotnet run -f net10.0 --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.BoundedChannelVsMemoryBufferQueueConsumeBenchmark.*' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
+dotnet run -f net10.0 --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.SingleReaderChannelVsMemoryBufferQueueConsumeBenchmark.*' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
 ```

@@ -386,6 +386,41 @@ public class MemoryBufferProducerTests
     }
 
     [Fact]
+    public async Task ProduceAsync_Waiting_Keyed_Batch_Preserves_Items_And_Selects_Once_In_Input_Order()
+    {
+        var options = new MemoryBufferQueueOptions<int>
+        {
+            TopicName = "test",
+            PartitionNumber = 2,
+            BoundedCapacity = 4
+        };
+        var selected = new List<int>();
+        options.UsePartitionKey(item =>
+        {
+            selected.Add(item);
+            return item;
+        });
+        var first = new MemoryBufferPartition<int>(0, 8);
+        var second = new MemoryBufferPartition<int>(1, 8);
+        var producer = new MemoryBufferProducer<int>(options, [first, second]);
+        await producer.ProduceAsync(1);
+        var batch = new[] { 2, 3, 4, 5 };
+        var pending = producer.ProduceAsync(batch.AsMemory()).AsTask();
+        Assert.False(pending.IsCompleted);
+        Array.Clear(batch);
+
+        Assert.True(first.TryPull("group", 1, out _));
+        first.Commit("group");
+        await pending.WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.Equal(new[] { 1, 2, 3, 4, 5 }, selected);
+        Assert.True(first.TryPull("group", 4, out var odd));
+        Assert.Equal(new[] { 3, 5 }, odd);
+        Assert.True(second.TryPull("group", 4, out var even));
+        Assert.Equal(new[] { 2, 4 }, even);
+    }
+
+    [Fact]
     public async Task ProduceAsync_Wait_Mode_PartitionKey_Batch_Resumes_Across_Partitions()
     {
         var options = new MemoryBufferQueueOptions<int>

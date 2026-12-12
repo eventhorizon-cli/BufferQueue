@@ -92,7 +92,7 @@ on .NET 8 and .NET 10: 294 core and 133 MMF tests per framework, 854 executions 
 ## Reproduce
 
 ```sh
-dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
   --filter '*MemoryPartialBatchAllocationBenchmark*' --exporters json
 ```
 

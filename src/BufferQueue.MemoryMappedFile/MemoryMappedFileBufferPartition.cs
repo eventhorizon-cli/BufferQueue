@@ -36,6 +36,7 @@ internal sealed class MemoryMappedFileBufferPartition<T>
     private readonly Dictionary<long, Segment> _segments;
     private readonly HashSet<Segment> _dirtySegments;
     private readonly HashSet<IBufferPartitionConsumer<T>> _consumers;
+    private IBufferPartitionConsumer<T>[] _notificationTargets = [];
     private long _earliestOffset;
     private long _checkpointedProducerOffset;
     private long _writeOffset;
@@ -104,6 +105,7 @@ internal sealed class MemoryMappedFileBufferPartition<T>
             lock (_consumersLock)
             {
                 _consumers.Clear();
+                Volatile.Write(ref _notificationTargets, []);
             }
 
             Volatile.Write(ref _disposed, true);
@@ -138,7 +140,10 @@ internal sealed class MemoryMappedFileBufferPartition<T>
 
         lock (_consumersLock)
         {
-            _consumers.Add(consumer);
+            if (_consumers.Add(consumer))
+            {
+                Volatile.Write(ref _notificationTargets, [.. _consumers]);
+            }
         }
     }
 
@@ -149,7 +154,11 @@ internal sealed class MemoryMappedFileBufferPartition<T>
             var groupStillRegistered = false;
             lock (_consumersLock)
             {
-                _consumers.Remove(consumer);
+                if (_consumers.Remove(consumer))
+                {
+                    Volatile.Write(ref _notificationTargets, [.. _consumers]);
+                }
+
                 foreach (var registeredConsumer in _consumers)
                 {
                     if (registeredConsumer.GroupName == consumer.GroupName)
@@ -207,9 +216,10 @@ internal sealed class MemoryMappedFileBufferPartition<T>
             var segment = GetOrCreateSegment(SegmentIndex(offset));
             position = PositionInSegment(offset);
 
-            Span<byte> lengthBytes = stackalloc byte[sizeof(int)];
-            BinaryPrimitives.WriteInt32LittleEndian(lengthBytes, payload.Length);
-            segment.Accessor.WriteArray(position, lengthBytes.ToArray(), 0, lengthBytes.Length);
+            var length = BitConverter.IsLittleEndian
+                ? payload.Length
+                : BinaryPrimitives.ReverseEndianness(payload.Length);
+            segment.Accessor.Write(position, length);
             segment.Accessor.WriteArray(position + sizeof(int), payload, 0, payload.Length);
             segment.Accessor.Write(position + sizeof(int) + payload.Length, RecordEndMarker);
             _dirtySegments.Add(segment);
@@ -225,15 +235,10 @@ internal sealed class MemoryMappedFileBufferPartition<T>
             Volatile.Write(ref _writeOffset, nextWriteOffset);
         }
 
-        IBufferPartitionConsumer<T>[] consumers;
-        lock (_consumersLock)
+        var consumers = Volatile.Read(ref _notificationTargets);
+        for (var index = 0; index < consumers.Length; index++)
         {
-            consumers = [.. _consumers];
-        }
-
-        foreach (var consumer in consumers)
-        {
-            consumer.NotifyNewDataAvailable(this);
+            consumers[index].NotifyNewDataAvailable(this);
         }
     }
 

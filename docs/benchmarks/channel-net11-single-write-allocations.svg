@@ -1,0 +1,77 @@
+<svg width="1080" height="398" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 1080 398">
+<rect width="1080" height="398" x="0" y="0" fill="#ffffff"></rect>
+<path d="M224.5 152L224.5 351" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-70"></path>
+<path d="M314.5 152L314.5 351" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-70"></path>
+<path d="M404.5 152L404.5 351" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-70"></path>
+<path d="M494.5 152L494.5 351" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-70"></path>
+<path d="M584.5 152L584.5 351" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-70"></path>
+<path d="M649.5 152L649.5 351" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-70"></path>
+<path d="M739.5 152L739.5 351" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-70"></path>
+<path d="M829.5 152L829.5 351" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-70"></path>
+<path d="M919.5 152L919.5 351" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-70"></path>
+<path d="M1009.5 152L1009.5 351" fill="none" pointer-events="visible" stroke="#dce5ec" class="chart-cls-70"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:17px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" xml:space="preserve" transform="translate(207 176.875)" fill="#162d42">Channel · TryWrite</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:17px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" xml:space="preserve" transform="translate(207 226.625)" fill="#162d42">Channel · WriteAsync</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:17px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" xml:space="preserve" transform="translate(207 276.375)" fill="#162d42">BufferQueue · item</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:17px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" xml:space="preserve" transform="translate(207 326.125)" fill="#162d42">BufferQueue · batch</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(224 359)" fill="#44586b">0</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(314 359)" fill="#44586b">40</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(404 359)" fill="#44586b">80</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(494 359)" fill="#44586b">120</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(584 359)" fill="#44586b">160</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(649 359)" fill="#44586b">0</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(739 359)" fill="#44586b">40</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(829 359)" fill="#44586b">80</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(919 359)" fill="#44586b">120</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" y="8" transform="translate(1009 359)" fill="#44586b">160</text>
+<path d="M224 164.4l302.9 0l0 25l-302.9 0Z" fill="#64768b" class="chart-cls-71"></path>
+<path d="M224 214.1l305 0l0 25l-305 0Z" fill="#b95912" class="chart-cls-72"></path>
+<path d="M224 263.9l82.2 0l0 25l-82.2 0Z" fill="#2363b8" class="chart-cls-73"></path>
+<path d="M224 313.6l82.2 0l0 25l-82.2 0Z" fill="#008471" class="chart-cls-74"></path>
+<path d="M649 164.4l151.8 0l0 25l-151.8 0Z" fill="#64768b" class="chart-cls-71"></path>
+<path d="M649 214.1l153.9 0l0 25l-153.9 0Z" fill="#b95912" class="chart-cls-72"></path>
+<path d="M649 263.9l82.5 0l0 25l-82.5 0Z" fill="#2363b8" class="chart-cls-73"></path>
+<path d="M649 313.6l82.6 0l0 25l-82.6 0Z" fill="#008471" class="chart-cls-74"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(533.9436 176.875)" fill="#162d42">134.6</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(536.0354 226.625)" fill="#162d42">135.6</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(313.2019 276.375)" fill="#162d42">36.5</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(313.2393 326.125)" fill="#162d42">36.6</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(807.7915 176.875)" fill="#162d42">67.5</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(809.8899 226.625)" fill="#162d42">68.4</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(738.5315 276.375)" fill="#162d42">36.7</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:16px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" transform="translate(738.604 326.125)" fill="#162d42">36.7</text>
+<path d="M-5 -5l404.6 0l0 34l-404.6 0Z" transform="translate(27 20)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="chart-cls-70"></path>
+<path d="M-5 -5l202.8 0l0 27l-202.8 0Z" transform="translate(859.22 25)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="chart-cls-70"></path>
+<path d="M-5 -5l829.3 0l0 29l-829.3 0Z" transform="translate(27 62)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="chart-cls-70"></path>
+<path d="M-5 -5l105.8 0l0 29l-105.8 0Z" transform="translate(350 114)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="chart-cls-70"></path>
+<path d="M-5 -5l84.5 0l0 29l-84.5 0Z" transform="translate(787 114)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="chart-cls-70"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:24px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;font-weight:bold;" xml:space="preserve" y="12" transform="translate(27 20)" fill="#162d42">Concurrent writes   /   Allocated (KiB)</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" xml:space="preserve" y="8.5" transform="translate(859.22 25)" fill="#64768b">.NET 11     ·     8,192 int</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:19px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;" xml:space="preserve" y="9.5" transform="translate(27 62)" fill="#36536b">12 concurrent writers per side    |    BufferQueue: 1 producer, 1 partition    |    Channel: 1 instance</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:19px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;font-weight:bold;" y="9.5" transform="translate(350 114)" fill="#162d42">unbounded</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:19px;font-family:Arial, PingFang SC, Microsoft YaHei, sans-serif;font-weight:bold;" y="9.5" transform="translate(787 114)" fill="#162d42">bounded</text>
+<style ><![CDATA[
+.chart-cls-70:hover {
+pointer-events:none;
+}
+.chart-cls-71:hover {
+cursor:pointer;
+fill:rgba(110,129,152,1);
+}
+.chart-cls-72:hover {
+cursor:pointer;
+fill:rgba(203,97,19,1);
+}
+.chart-cls-73:hover {
+cursor:pointer;
+fill:rgba(38,108,202,1);
+}
+.chart-cls-74:hover {
+cursor:pointer;
+fill:rgba(0,145,124,1);
+}
+
+]]>
+
+</style>
+</svg>

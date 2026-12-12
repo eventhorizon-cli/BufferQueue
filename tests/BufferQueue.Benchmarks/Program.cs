@@ -20,6 +20,8 @@ var allBenchmarks = new[]
     typeof(SinglePartitionChannelVsMemoryBufferQueueProduceBenchmark),
     typeof(MemoryVsMemoryMappedFileBufferQueueProduceBenchmark),
     typeof(MemoryBufferPartitionerBenchmark),
+    typeof(MemoryKeyedBatchBenchmark),
+    typeof(MemoryMappedFileAppendBenchmark),
     typeof(StringPartitionRoutingBenchmark),
     typeof(MemoryMappedFileSerializerSerializeBenchmark),
     typeof(BlockingCollectionVsMemoryBufferQueueConsumeBenchmark),

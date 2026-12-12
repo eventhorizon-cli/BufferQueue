@@ -8,8 +8,8 @@ You are an AI coding assistant for this repository.
 - Follow [`.editorconfig`](.editorconfig) and nearby code before introducing a new style or abstraction.
 - Keep changes focused, maintainable, and production-ready. Preserve unrelated user changes.
 - The projects define the supported target frameworks and language version. Do not change either policy incidentally.
-- The library, sample, and test projects target `net8.0` and `net10.0`. Benchmarks intentionally target `net10.0`
-  only.
+- The library, sample, and test projects target `net8.0` and `net10.0`. Benchmarks target `net10.0` and also
+  `net11.0` when built with the .NET 11 SDK or later.
 - This repository uses the standard MIT License in `LICENSE`. Do not add file-level license headers.
 
 ## References
@@ -112,6 +112,16 @@ semantic, persistence format, or consumer lifecycle.
 - Prefer base libraries and existing dependencies. Explain every new production dependency and its target-framework
   compatibility impact. Do not add a repository `NuGet.config` or hard-code an alternative package source.
 - Write code comments and XML documentation in English. Keep comments short and use them for non-obvious invariants.
+
+## Performance-sensitive paths
+
+- Avoid unnecessary allocation, boxing, repeated enumeration, and interface dispatch in production, routing,
+  consumption, commits, and wake-ups. Preserve ordering, concurrency, cancellation, and disposal semantics.
+- Prefer indexed `for` loops for arrays, spans, and `List<T>` on hot paths and `while` for cursor traversal.
+  Check the concrete enumerator before replacing `foreach`; never materialize a collection just to index it.
+  Use natural traversal for sets and dictionaries and `await foreach` for asynchronous streams.
+- Before claiming a speedup, compare throughput and allocations against a baseline with the same workload and
+  runtime under `tests/BufferQueue.Benchmarks/`. Do not extrapolate across runtimes.
 
 ## Documentation
 

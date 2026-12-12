@@ -11,7 +11,7 @@ English | [简体中文](./README.zh-CN.md)
 Design docs: [English](./docs/README.md) | [简体中文](./docs/README.zh-CN.md)
 
 BufferQueue is a high-performance buffer queue implementation written in .NET, which supports multi-threaded concurrent operations.
-The packages target .NET 8 and .NET 10.
+Both `BufferQueue` and `BufferQueue.MemoryMappedFile` support .NET 8 and later.
 A consumer entering an idle wait is awakened when new data becomes available.
 
 BufferQueue currently provides two storage modes:
@@ -58,156 +58,92 @@ append lock, but commits and capacity management still require synchronization; 
 entire consumption path lock-free. Actual throughput also depends on BatchSize, data distribution across partitions, and
 business processing costs. See [partitioning and concurrency](docs/design/partitioning-and-concurrency.md) for the concurrency rules.
 
-**Both tested configurations, with one and twelve partitions, show advantages for batch writes and consumption**:
-BufferQueue batch writes take less time than Channel `WriteAsync`. When draining prefilled queues at the measured
-BatchSize values of 10, 50, 100, and 1000, both Auto and Manual Commit also take less time than `Channel.ReadAllAsync`,
-in both Unbounded and Bounded modes. See the [single-partition report](docs/benchmarks/memory-single-partition.md) and
-[12-partition report](docs/benchmarks/memory-multi-partition.md) for the configurations and data.
+### Benchmarks: .NET 11
 
-**The main charts use twelve partitions** to show twelve consumers each responsible for one partition and to keep
-the partition count the same in production and consumption. One partition supports only one consumer within a group;
-its charts and report remain linked below as supplementary results. The main chart configurations are:
+Each operation processes **8,192 `int` messages**. Writes and reads run separately. Bounded capacity is 8,192,
+so no writer waits for space. The main charts use 12 partitions so each consumer in one group can read its own
+partition. A single partition allows only one consumer per group, but the write test still uses 12 concurrent writers.
+The main time and allocation charts use the same concurrency settings:
 
-| Test | BufferQueue | Channel |
+| Test | Memory BufferQueue | Channel |
 |---|---|---|
-| Production | 12 partitions, 12 producer tasks | One instance, 12 producer tasks |
-| Consumption | 12 partitions, 12 consumers in one group, each assigned one partition | One instance, 12 competing readers |
+| Production | 12 concurrent writers sharing one producer, round-robin across 12 partitions | 12 concurrent writers sharing one Channel |
+| Consumption | 12 partitions, 12 consumers in one group, one partition each | 12 readers competing for items from one instance |
 
-Both sides use the same number of concurrent tasks, but distribute consumption work differently; the results reflect
-that difference. Production and consumption are measured separately, not as an end-to-end workload running both at once.
-
-Benchmark environment: Apple M2 Max (12 cores), macOS 27.0.1 / Arm64, .NET 10.0.0, runtime-provided `System.Threading.Channels` 10.0.0, BenchmarkDotNet 0.15.8 (Release).
+Environment: Apple M2 Max (12 cores, Arm64), macOS 27.2.1, .NET 11.0.0, BenchmarkDotNet 0.16.0-preview.2, Release.
+The [.NET 10 and .NET 11 report](docs/benchmarks/channel-runtimes.md) covers single and multiple partitions,
+uncertainty and reproduction commands. The [full data](docs/benchmarks/channel-runtimes.csv) includes all 332 cases.
 
 ### Production Benchmarks
 
-These charts compare asynchronous Channel `WriteAsync` with asynchronous BufferQueue item and batch writes;
-`TryWrite` is shown as a synchronous reference. The workload writes 8,192 values from 12 producer tasks into
-one Channel or a BufferQueue with **12 partitions**. Producer concurrency remains 12 on both sides.
-BufferQueue producer tasks share the topic producer, routing items round-robin rather than binding each task to a partition.
-Each batch call submits one task's chunk (683 items, or 679 for the final chunk).
+**Batch writes took about 91% less time in unbounded mode and 93% less in bounded mode than per-item Channel `WriteAsync`.**
+For per-item writes on both sides, Channel was faster in unbounded mode and BufferQueue was faster in bounded mode.
 
-![Unbounded production, BufferQueue 12 partitions, 12 producer tasks on both sides](docs/benchmarks/memory-multi-partition-produce-unbounded-time.svg)
+![Write time: 12 concurrent writers per side, one BufferQueue producer with 12 partitions vs. one Channel](docs/benchmarks/channel-net11-write-time.svg)
 
-![Bounded production, BufferQueue 12 partitions, 12 producer tasks on both sides](docs/benchmarks/memory-multi-partition-produce-bounded-time.svg)
+**12 concurrent writers:** The benchmark splits 8,192 items into 11 chunks of 683 and one of 679. Each writer handles
+one chunk via `Task.Run`. The thread pool determines how many threads execute the work. All 12 BufferQueue writers
+share one producer without a fixed partition assignment. All 12 Channel writers share one `ChannelWriter`.
+Per-item writes make 8,192 calls; batch writes make 12 calls
+to `ProduceAsync(ReadOnlyMemory<int>)`, one per chunk. `TryWrite` is a synchronous reference only. Timing includes
+queue creation and scheduling. Default round-robin routing does not exercise the keyed batch optimization.
 
-The timed operation includes queue creation and task scheduling. Bounded capacity fits the complete workload,
-so this measures writing into available capacity, not waiting for space.
-
-In the [12-partition measurements](docs/benchmarks/memory-multi-partition.md#production-benchmarks), BufferQueue batch writes take
-about 89–90% less time than Channel `WriteAsync` across Unbounded and Bounded modes, reflecting the different number
-of API calls as well.
-
-Single-partition results are also available: [unbounded production chart](docs/benchmarks/memory-single-partition-produce-unbounded-time.svg)
-and [bounded production chart](docs/benchmarks/memory-single-partition-produce-bounded-time.svg), still with twelve producer tasks on each side.
-In that single-partition run, BufferQueue single-item async writes take about 14–18% less time than Channel `WriteAsync`,
-and batch writes about 80–83% less.
+With [one partition](docs/benchmarks/channel-net11-single-write-time.svg) and the same 12 concurrent writers per side,
+BufferQueue per-item async writes took about 4% and 23% less time than Channel `WriteAsync` in unbounded and bounded
+modes respectively. Batch writes took about 82% and 87% less time.
 
 ### Consumption Benchmarks
 
-These charts drain prefilled queues through asynchronous BufferQueue consumption and `Channel.ReadAllAsync`.
-Each operation consumes `8,192` `int` messages with **12 consumers** on each side, each running in its own task.
-BufferQueue consumers in one group each read their assigned partition; twelve Channel readers share one instance.
-These results reflect both batch APIs and the different ways the two queues distribute work.
+Queues are prefilled. The 12 BufferQueue consumers in one group each read a separate partition. The 12 Channel readers
+compete for items from one queue. Each consumer or reader runs its own loop via `Task.Run`. BufferQueue uses `Count()`
+per batch and, with Manual Commit, calls `CommitAsync` after each batch. Channel counts individual items from `ReadAllAsync`.
+Neither `ReadAllAsync` (orange dashed line) nor the synchronous reference `TryRead` (gray dotted line) uses `BatchSize`.
+Both lines use the mean at `BatchSize = 1` throughout.
 
-In these time charts, `BatchSize` affects BufferQueue only. Auto Commit and Manual Commit are measured separately,
-with a gray `Channel<T>.TryRead` synchronous reference.
+![Drain time: 12 BufferQueue partitions and 12 consumers in one group vs. 12 readers on one Channel](docs/benchmarks/channel-net11-read-time.svg)
 
-This comparison measures batch consumption capability when draining a backlog: BufferQueue retrieves batches and
-adds their `Count()`, while Channel retrieves and counts individual items without collecting them into arrays. This captures the reduction in API calls
-and asynchronous iterations from batching. BufferQueue's batch creation and element copying are included; application-side
-per-item traversal and business processing are excluded. [Separate traversal measurements](docs/benchmarks/batch-enumeration.md)
-cover that additional cost. [Channel array-batching results](docs/benchmarks/channel-batch-aggregation.md) separately
-record the elapsed time and allocation when Channel also returns batches. The [single-partition report](docs/benchmarks/memory-single-partition.md)
-retains time and allocation measurements with one consumer on each side.
-The time charts below compare the native APIs. Array batching adds application-side work to Channel; its extra
-elapsed time is not a slowdown of Channel's native read API, so those timings remain in the linked report.
+**At the tested batch sizes of 10, 50, 100 and 1000, both commit modes had lower mean times than `ReadAllAsync`.**
+At `BatchSize = 1`, BufferQueue was faster in unbounded mode and Channel was faster in bounded mode. Concurrency is
+matched, but partition ownership and competition for a shared queue have different costs.
 
-See the [consumption allocation charts](#consumption-allocations) below for the Channel + array batching curve.
-Those charts also use twelve consumers and measure the cost of returning independently owned batches on both sides.
+**Manual Commit also lets applications commit after processing succeeds.** Uncommitted batches can be replayed.
+Channel has no built-in equivalent acknowledgement, checkpoint or replay mechanism.
 
-#### 12 Consumers
+With [one partition and one consumer](docs/benchmarks/channel-net11-single-read-time.svg), Auto Commit took about
+77% to 80% less time than `ReadAllAsync` at `BatchSize = 10` and 90% to 94% less at 50 and 100. At `BatchSize = 1`,
+Channel was faster: BufferQueue with Auto Commit took about 1.3 to 1.4 times as long as `ReadAllAsync`.
 
-BufferQueue uses twelve partitions; Channel uses one shared instance. Data comes from the
-[12-partition measurements](docs/benchmarks/memory-multi-partition.md#consumption-benchmarks).
-
-![Unbounded consumption, BufferQueue 12 partitions / 12 consumers, Channel 12 readers](docs/benchmarks/memory-multi-partition-consume-unbounded-12-consumers-time.svg)
-
-![Bounded consumption, BufferQueue 12 partitions / 12 consumers, Channel 12 readers](docs/benchmarks/memory-multi-partition-consume-bounded-12-consumers-time.svg)
-
-Manual Commit measurements include `CommitAsync` after every returned batch.
-
-**Manual Commit is a BufferQueue feature advantage:** an application can process a batch successfully before calling
-`CommitAsync`, preserving a replay opportunity for an uncommitted batch. `Channel<T>` has no built-in equivalent
-acknowledgement, checkpoint, or replay.
-
-In this twelve-consumer prefilled workload, both Auto and Manual Commit take less time than `Channel.ReadAllAsync`
-at the measured BatchSize values of 10–1000, in both Unbounded and Bounded modes. Short iterations have visible
-uncertainty; the report retains the errors and complete configuration.
-
-The single-partition results are also available directly: [unbounded consumption chart](docs/benchmarks/memory-single-partition-consume-unbounded-1-consumer-time.svg)
-and [bounded consumption chart](docs/benchmarks/memory-single-partition-consume-bounded-1-consumer-time.svg), each with one consumer on both sides.
-In this prefilled workload, **batch consumption with one partition is also faster than `Channel.ReadAllAsync`**:
-with Auto Commit, mean time is about 49–53% lower at BatchSize 10 and 85–93% lower at BatchSize 50 and 100,
-across Unbounded and Bounded modes. Channel remains faster at BatchSize 1, where BufferQueue takes about 2.5–2.7× its mean time.
-See the [one-partition / one-consumer report](docs/benchmarks/memory-single-partition.md) for configuration and uncertainty;
-these conclusions do not apply to the twelve-consumer charts above.
-
-Batching provides the clearest benefit when messages are already available. A larger configured BatchSize does not
-ensure a full batch under sparse traffic; these results measure draining a backlog, not per-message delivery latency.
+These are backlog drain times, including batch creation and copying but excluding business logic and
+[application-side iteration over batch items](docs/benchmarks/batch-enumeration.md). Short iterations are sensitive
+to scheduling. Batches may not fill under light traffic, so these results do not predict per-message delivery latency.
 
 ### Allocations
 
-The consumption allocation charts compare retained-batch work: BufferQueue Auto / Manual Commit and Channel array
-batching. They show cumulative managed allocations per 8,192-item operation, not peak memory usage. BufferQueue
-consumption uses each batch's `Count()`; Channel array batching uses each batch's `Length`. Application-side per-item
-traversal and business processing are excluded. The queues are prefilled, but batches can still be partial at partition
-tails, where allocation is reduced.
+Each chart shows cumulative managed allocations per 8,192 messages, not peak memory usage.
 
 #### Production Allocations
 
-![Unbounded production allocations, BufferQueue 12 partitions, 12 producer tasks on both sides](docs/benchmarks/memory-multi-partition-produce-unbounded-allocations.svg)
+With 12 partitions, both BufferQueue write APIs allocated about 54.8 to 55.2 KiB. Channel `WriteAsync` allocated
+135.6 and 68.4 KiB in unbounded and bounded modes respectively. With [one partition](docs/benchmarks/channel-net11-single-write-allocations.svg),
+BufferQueue allocated about 36.5 to 36.6 KiB in unbounded mode and 36.7 KiB in bounded mode.
 
-![Bounded production allocations, BufferQueue 12 partitions, 12 producer tasks on both sides](docs/benchmarks/memory-multi-partition-produce-bounded-allocations.svg)
-
-With twelve partitions, BufferQueue's two write APIs allocate about 54.9–55.1 KiB across Unbounded and Bounded modes,
-versus about 135.5 / 68.3 KiB respectively for Channel `WriteAsync`.
-
-Single-partition production allocation charts: [unbounded](docs/benchmarks/memory-single-partition-produce-unbounded-allocations.svg)
-and [bounded](docs/benchmarks/memory-single-partition-produce-bounded-allocations.svg). In that configuration, both BufferQueue
-write APIs allocate about 36.4 / 36.6 KiB in Unbounded / Bounded modes.
+![Write allocations: 12 concurrent writers per side, 12 BufferQueue partitions vs. one Channel](docs/benchmarks/channel-net11-write-allocations.svg)
 
 #### Consumption Allocations
 
-The main charts show one `Auto/Manual Commit` curve because their allocations are nearly equal; the curve uses Auto Commit measurements. They compare BufferQueue with **Channel + array batching**. The added Channel path uses
-`ReadAllAsync` to fill a fresh `int[BatchSize]` for each batch and exposes only the filled prefix of the last partial
-batch; it never pools or reuses returned arrays. BatchSize controls both BufferQueue and this added Channel path, and
-array creation and filling are included in allocation.
+To compare independently retainable batches, each Channel reader fills a fresh `int[BatchSize]` from `ReadAllAsync`,
+exposing only the filled prefix of the last batch and never reusing returned arrays. The [report](docs/benchmarks/channel-runtimes.md#batch-allocations)
+lists total time and allocations for reading and batching together. Native read timings exclude application-side batching.
+BufferQueue batches remain valid
+after subsequent reads, commits and segment recycling. The chart shows Auto Commit for both modes because their
+allocations differed by less than 0.5% at every plotted point.
 
-BufferQueue likewise returns independent snapshots that remain valid after later pulls, commits, and segment recycling.
-The charts below use the same **12-consumer** configuration: each BufferQueue consumer reads its own partition,
-while twelve Channel readers share one instance and each builds batches. This difference affects the number of
-partial tail batches and their allocations. The raw Channel per-item allocation reference remains useful
-for native item handoff, but it does not materialize retained batches and is therefore a limited reference for this
-batch-consumption comparison. See the [per-item Channel allocation reference](docs/benchmarks/memory-multi-partition.md#per-item-channel-reference)
-and the complete [single-partition](docs/benchmarks/memory-single-partition.md) and [12-partition array-batching measurements](docs/benchmarks/channel-batch-aggregation.md)
-for elapsed times, allocation at every configuration, and the different partition/tail-batch behavior.
+![Batch allocations: 12 BufferQueue partitions and 12 consumers in one group vs. 12 readers batching items from one Channel](docs/benchmarks/channel-net11-read-allocations.svg)
 
-##### 12 Consumers
-
-![Unbounded consumption allocations, BufferQueue 12 partitions / 12 consumers, Channel 12 readers](docs/benchmarks/memory-multi-partition-consume-unbounded-12-consumers-allocations.svg)
-
-![Bounded consumption allocations, BufferQueue 12 partitions / 12 consumers, Channel 12 readers](docs/benchmarks/memory-multi-partition-consume-bounded-12-consumers-allocations.svg)
-
-As a one-consumer reference, with 1 partition / 1 consumer, BufferQueue allocates about 193 / 35.3 / 33.5 KiB at
-BatchSize 1 / 100 / 1000, with similar Auto / Manual results; Channel array batching allocates about 257 / 35.1 / 36.5 KiB.
-With one consumer at BatchSize 10–100, allocations are approximately equal in both the one-partition and twelve-partition
-records. This does not imply equal elapsed time.
-
-See the [12-partition benchmark report](docs/benchmarks/memory-multi-partition.md) and
-[Channel array-batching measurements](docs/benchmarks/channel-batch-aggregation.md) for the complete setup and data.
-The [single-partition benchmark report](docs/benchmarks/memory-single-partition.md) retains the single-partition production data and
-one-consumer reference. The one-partition and twelve-partition runs were measured separately and do not establish
-a partition-scaling speedup.
+Work distribution affects partial batches at partition and reader boundaries. With [one partition and one consumer](docs/benchmarks/channel-net11-single-read-allocations.svg),
+BufferQueue allocated about 193.7, 35.6 and 33.9 KiB at batch sizes 1, 100 and 1000, versus 257.6, 35.5 and 36.9 KiB
+for Channel with arrays. With one consumer and either one or 12 partitions, similar allocations at 10, 50 and 100
+do not imply similar elapsed times. The separate runs do not establish a partition-scaling speedup.
 
 ## Applicable Scenarios
 

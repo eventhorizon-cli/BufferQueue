@@ -6,8 +6,8 @@
 
 ## 测试范围与数据
 
-这份报告保留了根 README 写入主图和 12 Consumer 消费主图所用的 12 Partition 测量。
-消费内存分配图还使用[Channel 数组聚合测量](channel-batch-aggregation.zh-CN.md)的数据。
+这份报告保留了早期在 .NET 10 下使用 12 个 Partition 的测量结果。当前 README 图表使用[新一轮的 .NET 11 数据](channel-runtimes.zh-CN.md)。
+本文的消费内存分配图还使用[Channel 数组聚合测量](channel-batch-aggregation.zh-CN.md)的数据。
 独立的[单 Partition 报告](memory-single-partition.zh-CN.md)提供补充结果。汇总文件是
 [memory-multi-partition-results.csv](memory-multi-partition-results.csv)，包含 8 行 producer 结果和 3 个消费 benchmark 类的 105
 行结果。CSV 保留 mean、error、standard deviation、allocation 以及每个配置；下方主要对比表格统一展示 mean、error、standard deviation 和 allocation。
@@ -84,8 +84,7 @@ Producer allocation 的计时包含 queue/channel creation 和 producer task sch
 
 ### 测试配置
 
-README 的消费主图使用本文的 12 Consumer 结果。本文也保留了 12 Partition、1 Consumer 的结果，
-不能根据 Consumer 数量推断 Partition 数量。下方分别展示耗时图和内存分配图；
+本文的 1 个 Consumer 和 12 个 Consumer 两组测试都使用 12 个 Partition。下方分别展示耗时图和内存分配图；
 [单 Partition 报告](memory-single-partition.zh-CN.md)则提供独立的 1 Partition / 1 Consumer 参考。
 
 本节测量预填充队列的消费路径，包含异步 BufferQueue 消费和 Channel 参考。表格同时展示
@@ -349,7 +348,7 @@ Channel 方法不会消费 `BatchSize` 大小的 batch；该参数只改变 Buff
 通过以下命令运行该 producer 基准：
 
 ```bash
-dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- --filter '*MemoryBufferPartitionerBenchmark*'
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- --filter '*MemoryBufferPartitionerBenchmark*'
 ```
 
 独立的 [`StringPartitionRoutingBenchmark`](../../tests/BufferQueue.Benchmarks/StringPartitionRoutingBenchmark.cs)
@@ -360,12 +359,12 @@ dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchma
 通过以下命令运行 key 长度基准：
 
 ```bash
-dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- --filter '*StringPartitionRoutingBenchmark*'
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- --filter '*StringPartitionRoutingBenchmark*'
 ```
 
 ### Read-path 优化测量
 
-下面保留早期 focused comparison，与本次重跑的 README 图表数据分开，这些历史实验没有在本轮重跑。
+以下是早期的专项对比，本次测量没有重跑这些实验。
 两组测试使用同一个历史 baseline，该 baseline 已包含 Frozen reader
 lookup、minimum-reader scan、published segment range check 以及 producer lock-handoff fix。第二组不包含第一组的代码变更。
 
@@ -437,8 +436,8 @@ Benchmark 源码：
 分别、顺序运行 producer 和 consumer 类：
 
 ```sh
-dotnet run --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.ChannelVsMemoryBufferQueueProduceBenchmark.*' --exporters json
-dotnet run --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.UnboundedChannelVsMemoryBufferQueueConsumeBenchmark.*' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
-dotnet run --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.BoundedChannelVsMemoryBufferQueueConsumeBenchmark.*' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
-dotnet run --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.SingleReaderChannelVsMemoryBufferQueueConsumeBenchmark.*' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
+dotnet run -f net10.0 --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.ChannelVsMemoryBufferQueueProduceBenchmark.*' --exporters json
+dotnet run -f net10.0 --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.UnboundedChannelVsMemoryBufferQueueConsumeBenchmark.*' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
+dotnet run -f net10.0 --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.BoundedChannelVsMemoryBufferQueueConsumeBenchmark.*' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
+dotnet run -f net10.0 --project tests/BufferQueue.Benchmarks -c Release -- --filter 'BufferQueue.Benchmarks.SingleReaderChannelVsMemoryBufferQueueConsumeBenchmark.*' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
 ```

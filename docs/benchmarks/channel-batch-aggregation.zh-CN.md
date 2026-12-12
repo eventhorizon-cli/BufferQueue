@@ -125,8 +125,8 @@ README 消费 allocation 图对比本对照与 BufferQueue 返回批次的成本
 ## 复现
 
 ```sh
-dotnet run -c Release --project tests/BufferQueue.Benchmarks -- --filter '*ChannelVsMemoryBufferQueueConsumeBenchmark.Channel_ReadAllAsync_Batched' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks -- --filter '*ChannelVsMemoryBufferQueueConsumeBenchmark.Channel_ReadAllAsync_Batched' --warmupCount 6 --iterationCount 20 --launchCount 1 --exporters json
 ```
 
 代码使用 `Environment.ProcessorCount` 设置多 consumer 数量和 BufferQueue partition 数量。记录环境有 12 个逻辑处理器，
-换机器重跑可能改变拓扑。README 原有系列保留原记录值；本次单独测量 20 组之前，已成功重跑原有全部 113 组。
+换机器重跑可能改变拓扑。本次单独测量 20 组之前，已成功重跑原有全部 113 组。当前 README 使用[新一轮的 .NET 11 数据](channel-runtimes.zh-CN.md)。

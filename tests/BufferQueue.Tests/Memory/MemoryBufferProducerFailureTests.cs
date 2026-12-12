@@ -269,14 +269,14 @@ public sealed class MemoryBufferProducerFailureTests
     }
 
     [Fact]
-    public async Task Producer_Uses_Heap_Notification_Buffer_For_More_Than_128_Concurrent_Partitions()
+    public async Task TryProduceAsync_Preserves_Keyed_Order_Across_More_Than_128_Partitions()
     {
         const int partitionCount = 129;
         var options = new MemoryBufferQueueOptions<int>
         {
             TopicName = "test",
             PartitionNumber = partitionCount,
-            BoundedCapacity = 2,
+            BoundedCapacity = 4,
             FullMode = BufferQueueFullMode.Fail
         };
         options.UsePartitionKey(static item => item + 1);
@@ -285,10 +285,10 @@ public sealed class MemoryBufferProducerFailureTests
             .ToArray();
         var producer = new MemoryBufferProducer<int>(options, partitions);
 
-        Assert.True(await producer.TryProduceAsync(new[] { 0, 127 }.AsMemory()));
+        Assert.True(await producer.TryProduceAsync(new[] { 128, 0, 257, 129 }.AsMemory()));
 
-        AssertPartitionItems(partitions[0], 0);
-        AssertPartitionItems(partitions[127], 127);
+        AssertPartitionItems(partitions[0], 0, 129);
+        AssertPartitionItems(partitions[128], 128, 257);
     }
 
     [Fact]

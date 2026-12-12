@@ -76,14 +76,14 @@ merged.
 Run the focused notification comparison with:
 
 ```bash
-dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
   --filter '*MemoryNotificationOptimizationBenchmark*' --warmupCount 6 --iterationCount 20
 ```
 
 Run the sequential sparse-batch path with:
 
 ```bash
-dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
   --filter '*MemorySparseBatchBenchmark*' --warmupCount 6 --iterationCount 20
 ```
 
@@ -94,7 +94,7 @@ Compare the retained notification change against its parent checkout, using the 
 Run the current group-progress workload with:
 
 ```bash
-dotnet run -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
+dotnet run -f net10.0 -c Release --project tests/BufferQueue.Benchmarks/BufferQueue.Benchmarks.csproj -- \
   --filter '*MemoryGroupProgressOptimizationBenchmark*' --warmupCount 6 --iterationCount 20
 ```
 
